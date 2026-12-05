@@ -25,17 +25,8 @@ def classify(doc, labeled_corpus):
     """Nearest-centroid-style: return the label of the corpus text with the highest
     cosine similarity to doc; break ties by the alphabetically smallest label."""
     raise NotImplementedError
-SupportIQ lab solution — A Minimal Experiment Run Store
-
-from copy import deepcopy
-
-
-SupportIQ lab solution — Hand-Built TF-IDF Ticket Classifier
-
-
-from collections import Counter
+	
 from math import log, sqrt
-
 
 def tokenize(text):
     """Lowercase text and split it at non-alphanumeric characters."""

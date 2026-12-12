@@ -1,23 +1,44 @@
-import json
+day11/solution.py
+=====================
+def should_promote(candidate, prod, metric, min_delta) -> bool:
+    """Check whether the candidate meets the required improvement."""
+    if metric not in candidate or metric not in prod:
+        return False
 
-SCHEMA = {"category": "str", "priority": "int", "escalate": "bool"}
+    return candidate[metric] >= prod[metric] + min_delta
 
-GOOD = '{"category": "billing", "priority": 4, "escalate": true}'
-BAD_TYPE = '{"category": "billing", "priority": "high", "escalate": true}'
-MISSING = '{"category": "billing", "escalate": true}'
-MALFORMED = '{"category": "billing", "priority": 4,'
 
-def parse_json(text):
-    """Return the parsed dict, or None if text is not valid JSON or not an object."""
-    raise NotImplementedError
+def passes_gates(candidate, gates) -> bool:
+    """Check whether the candidate satisfies every metric gate."""
+    for metric, (op, limit) in gates.items():
+        if metric not in candidate:
+            return False
 
-def validate_output(text, schema):
-    """Parse text; if invalid JSON/object return ['invalid_json']. Otherwise return a
-    sorted list with 'missing:<field>' for absent fields and 'type:<field>' for wrong
-    types. schema maps field -> one of 'str','int','float','bool','list'
-    (bool is NOT a valid int/float)."""
-    raise NotImplementedError
+        value = candidate[metric]
+        if op == "min" and not (value >= limit):
+            return False
+        if op == "max" and not (value <= limit):
+            return False
 
-def backoff_schedule(base, factor, retries, cap):
-    """Return [round(min(cap, base*factor**i), 2) for i in range(retries)]."""
-    raise NotImplementedError
+    return True
+
+
+def batch_predict(rows, threshold) -> list[int]:
+    """Return qualifying ticket IDs in ascending order."""
+    return sorted(row["id"] for row in rows if row["score"] >= threshold)
+	
+	
+candidate = {"f1": 0.86, "latency_ms": 120}
+prod = {"f1": 0.83}
+
+print(should_promote(candidate, prod, "f1", 0.02))  # True
+
+gates = {"f1": ("min", 0.85), "latency_ms": ("max", 150)}
+print(passes_gates(candidate, gates))  # True
+
+rows = [
+    {"id": 105, "score": 0.91},
+    {"id": 101, "score": 0.80},
+    {"id": 103, "score": 0.72},
+]
+print(batch_predict(rows, 0.80))  # [101, 105]
